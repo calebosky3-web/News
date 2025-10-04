@@ -7,25 +7,25 @@
 :root {
   --radius: 0.5rem;
   /* Light mode - Professional news platform colors */
-  --background: 0 0% 98%;
-  --foreground: 222.2 84% 10%;
+  --background: 0 0% 100%;
+  --foreground: 222.2 84% 4.9%;
   --card: 0 0% 100%;
-  --card-foreground: 222.2 84% 10%;
+  --card-foreground: 222.2 84% 4.9%;
   --popover: 0 0% 100%;
-  --popover-foreground: 222.2 84% 10%;
-  --primary: 217.2 91.2% 45%;
+  --popover-foreground: 222.2 84% 4.9%;
+  --primary: 217.2 91.2% 59.8%;
   --primary-foreground: 210 40% 98%;
-  --secondary: 142.1 76.2% 40%;
-  --secondary-foreground: 0 0% 100%;
-  --muted: 210 40% 94%;
-  --muted-foreground: 215.4 16.3% 35%;
-  --accent: 24.6 95% 50%;
+  --secondary: 142.1 76.2% 45.1%;
+  --secondary-foreground: 222.2 47.4% 11.2%;
+  --muted: 210 40% 96.1%;
+  --muted-foreground: 215.4 16.3% 46.9%;
+  --accent: 24.6 95% 53.1%;
   --accent-foreground: 210 40% 98%;
-  --destructive: 0 84.2% 55%;
+  --destructive: 0 84.2% 60.2%;
   --destructive-foreground: 210 40% 98%;
-  --border: 214.3 31.8% 88%;
-  --input: 214.3 31.8% 88%;
-  --ring: 217.2 91.2% 45%;
+  --border: 214.3 31.8% 91.4%;
+  --input: 214.3 31.8% 91.4%;
+  --ring: 217.2 91.2% 59.8%;
   --chart-1: hsl(203.8863, 88.2845%, 53.1373%);
   --chart-2: hsl(159.7826, 100%, 36.0784%);
   --chart-3: hsl(42.0290, 92.8251%, 56.2745%);
@@ -56,25 +56,25 @@
 
 .dark {
   /* Dark mode - Professional news platform colors */
-  --background: 222.2 47% 11%;
-  --foreground: 210 40% 95%;
-  --card: 222.2 47% 15%;
-  --card-foreground: 210 40% 95%;
-  --popover: 222.2 47% 15%;
-  --popover-foreground: 210 40% 95%;
-  --primary: 217.2 91.2% 55%;
+  --background: 222.2 84% 4.9%;
+  --foreground: 210 40% 98%;
+  --card: 222.2 84% 4.9%;
+  --card-foreground: 210 40% 98%;
+  --popover: 222.2 84% 4.9%;
+  --popover-foreground: 210 40% 98%;
+  --primary: 217.2 91.2% 59.8%;
   --primary-foreground: 222.2 47.4% 11.2%;
-  --secondary: 142.1 70.6% 50%;
-  --secondary-foreground: 144.9 80.4% 10%;
-  --muted: 217.2 32.6% 20%;
-  --muted-foreground: 215 20.2% 70%;
-  --accent: 24.6 95% 55%;
+  --secondary: 142.1 70.6% 45.1%;
+  --secondary-foreground: 210 40% 98%;
+  --muted: 217.2 32.6% 17.5%;
+  --muted-foreground: 215 20.2% 65.1%;
+  --accent: 24.6 95% 53.1%;
   --accent-foreground: 210 40% 98%;
-  --destructive: 0 62.8% 50%;
+  --destructive: 0 62.8% 30.6%;
   --destructive-foreground: 210 40% 98%;
-  --border: 217.2 32.6% 25%;
-  --input: 217.2 32.6% 25%;
-  --ring: 217.2 91.2% 55%;
+  --border: 217.2 32.6% 17.5%;
+  --input: 217.2 32.6% 17.5%;
+  --ring: 217.2 91.2% 59.8%;
   --sidebar: hsl(228, 9.8039%, 10%);
   --sidebar-foreground: hsl(0, 0%, 85.0980%);
   --sidebar-primary: hsl(202.8169, 89.1213%, 53.1373%);
@@ -99,11 +99,17 @@
 @layer base {
   * {
     @apply border-border;
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
   }
 
   body {
     @apply font-sans antialiased bg-background text-foreground;
     font-family: 'Inter', sans-serif;
+  }
+
+  /* Ensure all UI elements transition smoothly */
+  .card, .input, .textarea, .select, button {
+    transition: all 0.3s ease;
   }
 
   /* Custom scrollbar matching design */

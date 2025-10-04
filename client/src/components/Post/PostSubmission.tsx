@@ -1,16 +1,16 @@
 import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { 
-  FileText, 
-  User, 
-  Briefcase, 
+import {
+  FileText,
+  User,
+  Briefcase,
   Sparkles,
   X,
   Upload,
@@ -18,7 +18,8 @@ import {
   Lightbulb,
   CheckCircle,
   CreditCard,
-  Save
+  Save,
+  Mail
 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -51,7 +52,7 @@ export default function PostSubmission({ onClose }: PostSubmissionProps) {
   const [requiresPayment, setRequiresPayment] = useState(false);
   const [aiAnalysis, setAiAnalysis] = useState<any>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  
+
   const { user, isAuthenticated } = useAuth();
   const isEmailVerified = user?.emailVerified;
   const { initializePayment } = usePayment();
@@ -455,8 +456,8 @@ export default function PostSubmission({ onClose }: PostSubmissionProps) {
               <Button type="button" variant="outline" data-testid="preview-post">
                 Preview
               </Button>
-              <Button 
-                type="submit" 
+              <Button
+                type="submit"
                 disabled={submitMutation.isPending}
                 data-testid="submit-post"
               >

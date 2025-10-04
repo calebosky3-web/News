@@ -178,12 +178,12 @@ export default function AuthModal({ onClose, defaultTab = "signin" }: AuthModalP
 
             <form onSubmit={signinForm.handleSubmit(handleSignin)} className="space-y-4" data-testid="signin-form">
               <div className="space-y-2">
-                <Label htmlFor="signin-username" className="text-foreground">Username</Label>
+                <Label htmlFor="signin-username" className="text-foreground font-medium">Username</Label>
                 <Input
                   id="signin-username"
                   placeholder="calebosky"
                   {...signinForm.register("username")}
-                  className="bg-background border-2 border-muted text-foreground placeholder:text-muted-foreground"
+                  className="bg-card border-2 border-input text-foreground placeholder:text-muted-foreground"
                   data-testid="signin-username"
                 />
                 {signinForm.formState.errors.username && (
@@ -202,7 +202,7 @@ export default function AuthModal({ onClose, defaultTab = "signin" }: AuthModalP
                   type="password"
                   placeholder="Enter your password"
                   {...signinForm.register("password")}
-                  className="bg-background border-2 border-muted text-foreground"
+                  className="bg-card border-2 border-input text-foreground"
                   data-testid="signin-password"
                 />
                 {signinForm.formState.errors.password && (
