@@ -1,8 +1,9 @@
-import * as nodemailer from 'nodemailer';
+import nodemailer from 'nodemailer';
 import { User } from '@shared/schema';
+import type { Transporter } from 'nodemailer';
 
 export class EmailService {
-  private transporter: nodemailer.Transporter;
+  private transporter: Transporter;
 
   constructor() {
     this.transporter = nodemailer.createTransporter({
