@@ -1,0 +1,155 @@
+# 🌟 Achek News / Blog Platform — Full Project Description (Updated)
+
+## **1. Project Overview**
+
+A **mobile-first, responsive, multi-language platform** for:
+
+* News, blogs, biographies, business promotions, fame posts, etc.
+* Users can submit content: 1 free post per user, additional posts are paid (Flutterwave).
+* AI-powered content suggestions, moderation, and SEO enhancements.
+* Public posts viewable without login.
+* Desktop and mobile-friendly design.
+
+---
+
+## **2. Post Types / Sections**
+
+1. **Featured Posts** – Paid or admin-highlighted posts on homepage for extra visibility.
+2. **Trending Posts** – Posts with high engagement (views, likes, shares), calculated via AI/analytics.
+3. **Recent / Latest Posts** – Chronologically ordered posts.
+4. **Categories / Subcategories** – Organize posts; AI can suggest subcategories.
+5. **User Submissions** – Pending admin approval.
+6. **Biographies** – Dynamic profiles with structured fields (DOB, age, profession, net worth, social links, media, FAQ).
+
+---
+
+## **3. Features**
+
+### **3.1 User Features**
+
+* **Public Viewing** – Anyone can browse posts without login.
+* **Post Submission** –
+
+  * 1 free post per user; additional posts require payment (Flutterwave).
+  * AI suggests tags, subcategories, summaries, and SEO improvements.
+  * Admin reviews posts before publishing.
+* **Post Interaction** – Likes/Loves, view count, comments (login required).
+* **Login/Register Page** – Single page with tabs, supporting email/password & Google OAuth.
+* **Email Verification** – Required for submitting posts, commenting, and liking.
+* **Multi-Language Support** – English, Yoruba, Hausa, Igbo, Igala; admin can add/remove languages.
+* **Optional Features**:
+
+  * Post scheduling for users (with admin approval).
+  * Daily/weekly digest emails of trending or featured posts.
+  * AI-generated related content suggestions.
+
+### **3.2 Admin Panel Features**
+
+* **Dashboard** – Analytics, top authors, trending posts, engagement stats.
+* **Posts Management** – Approve/reject posts, schedule posts, mark as featured/trending.
+* **Comments Management** – Delete inappropriate comments; AI flags spam/toxic content.
+* **Biographies Management** – Add/remove fields dynamically, AI-generated FAQ, media uploads.
+* **Categories/Subcategories** – Add, edit, remove; AI suggestions available.
+* **AI Management** – Select AI engine (Gemini/OpenAI), update API keys via dashboard or `.env`.
+* **Languages Management** – Add/remove languages; set default language.
+* **Site Settings** – Logo, favicon, SEO defaults, ads, Flutterwave keys, homepage layout.
+* **Payments Overview** – Track paid user submissions, featured posts, and revenue.
+* **Push Notifications** – Send alerts for trending or featured posts.
+* **Dynamic Advertisement Placement** – Promote affiliates or display ads in posts/homepage.
+
+### **3.3 AI Features**
+
+* Suggest tags, categories, and subcategories.
+* Generate post summaries for SEO/social sharing.
+* Flag spam, toxic, or low-quality content automatically.
+* Recommend related posts for users.
+* Dynamic biography FAQ generator.
+
+### **3.4 SEO & Sitemap**
+
+* Auto-generate sitemaps; ping Google/Bing automatically.
+* Unique meta titles, descriptions, and slugs for each post.
+* AI-assisted SEO suggestions for each post.
+
+### **3.5 Responsive Design**
+
+* Mobile-first, fully functional on desktop.
+* Adjustable **text size**, **light/dark mode**, and **adaptive layouts**.
+
+---
+
+## **4. Monetization & Revenue**
+
+* **Paid Submissions** – Extra user posts beyond free quota.
+* **Featured Posts** – Users pay to highlight content.
+* **Affiliate Marketing** – Dynamic ad placement for affiliate links.
+* **Ad Revenue** – Google Ads or other ad networks integrated dynamically.
+* **Optional Paid Tools** – Boost post visibility, analytics, or scheduled posts.
+
+---
+
+## **5. Database (PostgreSQL Recommended)**
+
+**Tables:**
+
+* Users: `id, name, email, password_hash, google_id, role, profile_photo, verified_email, created_at`
+* Posts: `id, title, slug, content, author_id, category_id, subcategory_id, tags[], media[], views, likes, comments_count, status, featured, trending, scheduled_at, created_at`
+* Categories: `id, name, parent_id, description, created_at`
+* Comments: `id, post_id, user_id, content, flagged_by_ai, deleted, created_at`
+* Biographies: `id, name, dob, age, profession, net_worth, bio, media[], faq[], dynamic_fields JSON, created_at`
+* Languages: `id, name, code, active, created_at`
+* Payments: `id, user_id, amount, currency, status, post_id, created_at`
+* Site Settings: `id, key, value` (logo, favicon, AI key, Flutterwave key, default language, ads, etc.)
+
+---
+
+## **6. API Endpoints**
+
+**Auth:** `/auth/register, /auth/login, /auth/google`
+**Posts:** `/posts, /posts/:id, /posts/trending, /posts/featured, /posts/:id/like, /posts/:id/approve`
+**Comments:** `/comments, /comments/:id, /comments/post/:postId`
+**Biographies:** `/biographies, /biographies/:id, /biographies/:id/fields`
+**Categories:** `/categories, /categories/:id`
+**AI:** `/ai/switch, /ai/key`
+**Payments:** `/payments, /payments/:userId`
+**Languages:** `/languages, /languages/:id`
+**Notifications:** `/notifications/push, /notifications/digest`
+**Ads:** `/ads, /ads/:id`
+
+---
+
+## **7. Post Workflow (Professional)**
+
+1. User registers → verifies email.
+2. Submits post (1 free, additional paid).
+3. AI analyzes: suggests tags, subcategories, checks quality/spam.
+4. Admin reviews: Approves, rejects (with reason), schedules, or marks featured/trending.
+5. Approved post → published → auto-included in sitemap → appears in: **Featured, Trending, Recent, Categories**.
+6. Users interact: Like/Love, comment (AI moderation).
+7. Paid posts can be highlighted or scheduled for extra visibility.
+8. Push notifications sent for trending/featured posts.
+9. Daily/weekly digest emails delivered to users.
+10. Analytics tracked: views, likes, engagement, top authors, revenue.
+
+---
+
+## **8. Optional / Future Enhancements**
+
+* **AI-generated related content** or post suggestions.
+* **Affiliate promotion & ad revenue** integration.
+* **Post scheduling for users/admin**.
+* **Push notifications for engagement**.
+* **Dynamic advertisement placement** on homepage or posts.
+* **Customizable digest emails** (daily/weekly).
+
+---
+
+✅ **Summary**:
+
+* Sections: **Featured, Trending, Recent, Categories, Biographies**.
+* Professional handling: AI + Admin moderation, email verification, paid features.
+* Mobile-first, desktop-ready, responsive, multi-language.
+* Monetization through **featured posts, paid submissions, affiliate links, ads etc**.
+* Fully flexible admin panel for **AI, languages, categories, fields, site settings, notifications, and ads**.
+
+---
