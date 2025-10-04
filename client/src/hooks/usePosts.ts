@@ -28,6 +28,7 @@ export function usePosts(filters?: {
   category?: string;
   featured?: boolean;
   trending?: boolean;
+  status?: string;
   limit?: number;
   offset?: number;
 }) {
@@ -35,6 +36,7 @@ export function usePosts(filters?: {
     queryKey: ['/api/posts', filters],
     queryFn: async () => {
       const params = new URLSearchParams();
+      params.append('status', filters?.status || 'approved');
       if (filters?.category) params.append('category', filters.category);
       if (filters?.featured !== undefined) params.append('featured', String(filters.featured));
       if (filters?.trending !== undefined) params.append('trending', String(filters.trending));
