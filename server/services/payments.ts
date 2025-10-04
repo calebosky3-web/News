@@ -26,7 +26,7 @@ export class PaymentService {
 
   constructor() {
     if (!this.secretKey || !this.publicKey) {
-      console.warn('Flutterwave keys not configured');
+      throw new Error('Flutterwave keys must be configured in environment variables');
     }
   }
 
