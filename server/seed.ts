@@ -1,7 +1,7 @@
 
 import bcrypt from 'bcrypt';
 import { db } from './db';
-import { users, categories, posts, settings } from '@shared/schema';
+import { users, categories, posts, siteSettings } from '@shared/schema';
 
 async function seed() {
   console.log('🌱 Starting database seed...');
@@ -324,7 +324,7 @@ async function seed() {
   
   for (const setting of defaultSettings) {
     await db
-      .insert(settings)
+      .insert(siteSettings)
       .values(setting)
       .onConflictDoNothing();
   }
