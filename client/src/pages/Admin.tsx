@@ -63,21 +63,129 @@ export default function Admin() {
   }
 
   if (!isAuthenticated || !isAdmin) {
+    const [showLoginForm, setShowLoginForm] = useState(false);
+    const [loginData, setLoginData] = useState({ username: '', password: '' });
+    const [isLoggingIn, setIsLoggingIn] = useState(false);
+
+    const handleLogin = async (e: React.FormEvent) => {
+      e.preventDefault();
+      setIsLoggingIn(true);
+      
+      try {
+        const response = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(loginData),
+          credentials: 'include',
+        });
+
+        if (response.ok) {
+          toast({
+            title: "Login successful",
+            description: "Redirecting to admin panel...",
+          });
+          window.location.reload();
+        } else {
+          toast({
+            title: "Login failed",
+            description: "Invalid username or password",
+            variant: "destructive",
+          });
+        }
+      } catch (error) {
+        toast({
+          title: "Login error",
+          description: "Failed to connect to server",
+          variant: "destructive",
+        });
+      } finally {
+        setIsLoggingIn(false);
+      }
+    };
+
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Card className="max-w-md mx-4">
-          <CardContent className="p-8 text-center space-y-4">
-            <div className="w-16 h-16 bg-destructive/10 rounded-full flex items-center justify-center mx-auto">
-              <Shield className="w-8 h-8 text-destructive" />
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <Card className="max-w-md w-full">
+          <CardContent className="p-8 space-y-6">
+            <div className="text-center space-y-4">
+              <div className="w-16 h-16 bg-destructive/10 rounded-full flex items-center justify-center mx-auto">
+                <Shield className="w-8 h-8 text-destructive" />
+              </div>
+              <h1 className="text-2xl font-bold">Admin Access Required</h1>
+              <p className="text-muted-foreground">
+                You need admin privileges to access this area.
+              </p>
             </div>
-            <h1 className="text-2xl font-bold">Access Restricted</h1>
-            <p className="text-muted-foreground">
-              You need admin privileges to access this area.
-            </p>
-            <Button onClick={() => window.location.href = "/"} data-testid="button-return-home">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Return to Home
-            </Button>
+
+            {!showLoginForm ? (
+              <div className="space-y-3">
+                <Button 
+                  onClick={() => setShowLoginForm(true)} 
+                  className="w-full"
+                  data-testid="show-login-form"
+                >
+                  <Shield className="w-4 h-4 mr-2" />
+                  Login as Admin
+                </Button>
+                <Button 
+                  variant="outline" 
+                  onClick={() => window.location.href = "/"} 
+                  className="w-full"
+                  data-testid="button-return-home"
+                >
+                  <ArrowLeft className="w-4 h-4 mr-2" />
+                  Return to Home
+                </Button>
+              </div>
+            ) : (
+              <form onSubmit={handleLogin} className="space-y-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Username</label>
+                  <Input
+                    type="text"
+                    value={loginData.username}
+                    onChange={(e) => setLoginData({ ...loginData, username: e.target.value })}
+                    placeholder="Enter admin username"
+                    required
+                    data-testid="admin-username"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Password</label>
+                  <Input
+                    type="password"
+                    value={loginData.password}
+                    onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
+                    placeholder="Enter admin password"
+                    required
+                    data-testid="admin-password"
+                  />
+                </div>
+                <div className="flex gap-3">
+                  <Button 
+                    type="button"
+                    variant="outline"
+                    onClick={() => setShowLoginForm(false)}
+                    className="flex-1"
+                    data-testid="cancel-login"
+                  >
+                    Cancel
+                  </Button>
+                  <Button 
+                    type="submit"
+                    disabled={isLoggingIn}
+                    className="flex-1"
+                    data-testid="submit-login"
+                  >
+                    {isLoggingIn ? "Logging in..." : "Login"}
+                  </Button>
+                </div>
+              </form>
+            )}
+
+            <div className="text-xs text-center text-muted-foreground border-t pt-4">
+              Default credentials: calebosky / 112112
+            </div>
           </CardContent>
         </Card>
       </div>
