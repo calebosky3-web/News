@@ -1,11 +1,8 @@
 import { User } from '@shared/schema';
-import type { Transporter } from 'nodemailer';
-
-// Use dynamic import for nodemailer
-const nodemailer = await import('nodemailer').then(m => m.default);
+import nodemailer from 'nodemailer';
 
 export class EmailService {
-  private transporter: Transporter;
+  private transporter: nodemailer.Transporter;
 
   constructor() {
     this.transporter = nodemailer.createTransporter({
