@@ -35,9 +35,11 @@ export interface IStorage {
   // User operations
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: Partial<User>): Promise<User>;
   upsertUser(user: UpsertUser): Promise<User>;
-  
+  verifyUserEmail(token: string): Promise<User | null>;
+
   // Post operations
   createPost(post: InsertPost): Promise<Post>;
   getPost(id: string): Promise<Post | undefined>;
@@ -55,52 +57,52 @@ export interface IStorage {
   updatePost(id: string, updates: Partial<Post>): Promise<Post>;
   deletePost(id: string): Promise<void>;
   incrementPostViews(id: string): Promise<void>;
-  
+
   // Category operations
   createCategory(category: InsertCategory): Promise<Category>;
   getCategories(): Promise<Category[]>;
   getCategory(id: string): Promise<Category | undefined>;
   updateCategory(id: string, updates: Partial<Category>): Promise<Category>;
-  
+
   // Comment operations
   createComment(comment: InsertComment): Promise<Comment>;
   getCommentsByPost(postId: string): Promise<Comment[]>;
   updateComment(id: string, updates: Partial<Comment>): Promise<Comment>;
   deleteComment(id: string): Promise<void>;
-  
+
   // Biography operations
   createBiography(biography: InsertBiography): Promise<Biography>;
   getBiographies(filters?: { featured?: boolean; limit?: number }): Promise<Biography[]>;
   getBiography(id: string): Promise<Biography | undefined>;
   getBiographyBySlug(slug: string): Promise<Biography | undefined>;
   updateBiography(id: string, updates: Partial<Biography>): Promise<Biography>;
-  
+
   // Language operations
   getLanguages(): Promise<Language[]>;
   createLanguage(language: InsertLanguage): Promise<Language>;
   updateLanguage(id: string, updates: Partial<Language>): Promise<Language>;
-  
+
   // Payment operations
   createPayment(payment: InsertPayment): Promise<Payment>;
   getPayment(id: string): Promise<Payment | undefined>;
   getPaymentByReference(reference: string): Promise<Payment | undefined>;
   updatePayment(id: string, updates: Partial<Payment>): Promise<Payment>;
   getUserPayments(userId: string): Promise<Payment[]>;
-  
+
   // Like operations
   togglePostLike(postId: string, userId: string): Promise<{ liked: boolean; count: number }>;
-  
+
   // Site settings operations
   getSetting(key: string): Promise<SiteSetting | undefined>;
   setSetting(key: string, value: string, type?: string, description?: string): Promise<SiteSetting>;
   getSettings(): Promise<SiteSetting[]>;
-  
+
   // Custom field operations
   getCustomFieldDefinitions(entityType: string): Promise<CustomFieldDefinition[]>;
   createCustomFieldDefinition(definition: InsertCustomFieldDefinition): Promise<CustomFieldDefinition>;
   updateCustomFieldDefinition(id: string, updates: Partial<CustomFieldDefinition>): Promise<CustomFieldDefinition>;
   deleteCustomFieldDefinition(id: string): Promise<void>;
-  
+
   // Analytics
   getPostAnalytics(): Promise<{
     totalPosts: number;
@@ -109,7 +111,7 @@ export interface IStorage {
     totalViews: number;
     totalLikes: number;
   }>;
-  
+
   getUserAnalytics(): Promise<{
     totalUsers: number;
     verifiedUsers: number;
@@ -126,6 +128,15 @@ export class DatabaseStorage implements IStorage {
 
   async getUserByUsername(username: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user;
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
     return user;
   }
 
@@ -147,6 +158,27 @@ export class DatabaseStorage implements IStorage {
       })
       .returning();
     return user;
+  }
+
+  async verifyUserEmail(token: string): Promise<User | null> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.verificationToken, token))
+      .limit(1);
+
+    if (!user) return null;
+
+    await db
+      .update(users)
+      .set({
+        emailVerified: true,
+        verificationToken: null,
+        updatedAt: new Date()
+      })
+      .where(eq(users.id, user.id));
+
+    return { ...user, emailVerified: true };
   }
 
   // Post operations
@@ -253,13 +285,13 @@ export class DatabaseStorage implements IStorage {
   // Comment operations
   async createComment(comment: InsertComment): Promise<Comment> {
     const [newComment] = await db.insert(comments).values(comment).returning();
-    
+
     // Increment comment count on post
     await db
       .update(posts)
       .set({ commentsCount: sql`${posts.commentsCount} + 1` })
       .where(eq(posts.id, comment.postId));
-    
+
     return newComment;
   }
 
@@ -284,7 +316,7 @@ export class DatabaseStorage implements IStorage {
     const [comment] = await db.select().from(comments).where(eq(comments.id, id));
     if (comment) {
       await db.delete(comments).where(eq(comments.id, id));
-      
+
       // Decrement comment count on post
       await db
         .update(posts)
@@ -301,13 +333,13 @@ export class DatabaseStorage implements IStorage {
 
   async getBiographies(filters = {}): Promise<Biography[]> {
     const { featured, limit = 10 } = filters;
-    
+
     let query = db.select().from(biographies).where(eq(biographies.status, "approved"));
-    
+
     if (featured !== undefined) {
       query = query.where(and(eq(biographies.status, "approved"), eq(biographies.featured, featured)));
     }
-    
+
     return await query.orderBy(desc(biographies.createdAt)).limit(limit);
   }
 
@@ -396,7 +428,7 @@ export class DatabaseStorage implements IStorage {
         .update(posts)
         .set({ likes: sql`${posts.likes} - 1` })
         .where(eq(posts.id, postId));
-      
+
       const [post] = await db.select({ likes: posts.likes }).from(posts).where(eq(posts.id, postId));
       return { liked: false, count: post.likes };
     } else {
@@ -406,7 +438,7 @@ export class DatabaseStorage implements IStorage {
         .update(posts)
         .set({ likes: sql`${posts.likes} + 1` })
         .where(eq(posts.id, postId));
-      
+
       const [post] = await db.select({ likes: posts.likes }).from(posts).where(eq(posts.id, postId));
       return { liked: true, count: post.likes };
     }

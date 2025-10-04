@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -8,11 +9,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { 
   X, 
-  User, 
   Mail, 
   Lock, 
   AlertCircle,
-  CheckCircle
+  CheckCircle,
+  User as UserIcon
 } from "lucide-react";
 import { FaGoogle } from "react-icons/fa";
 import { useForm } from "react-hook-form";
@@ -20,6 +21,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { trackEvent } from "@/lib/analytics";
 import { useToast } from "@/hooks/use-toast";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
 interface AuthModalProps {
   onClose: () => void;
@@ -27,7 +30,7 @@ interface AuthModalProps {
 }
 
 const signinSchema = z.object({
-  email: z.string().email("Invalid email address"),
+  username: z.string().min(1, "Username is required"),
   password: z.string().min(6, "Password must be at least 6 characters"),
   remember: z.boolean().optional(),
 });
@@ -35,6 +38,7 @@ const signinSchema = z.object({
 const signupSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
   lastName: z.string().min(1, "Last name is required"),
+  username: z.string().min(3, "Username must be at least 3 characters"),
   email: z.string().email("Invalid email address"),
   password: z.string().min(6, "Password must be at least 6 characters"),
   confirmPassword: z.string().min(6, "Please confirm your password"),
@@ -49,13 +53,12 @@ type SignupFormData = z.infer<typeof signupSchema>;
 
 export default function AuthModal({ onClose, defaultTab = "signin" }: AuthModalProps) {
   const [activeTab, setActiveTab] = useState(defaultTab);
-  const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
   const signinForm = useForm<SigninFormData>({
     resolver: zodResolver(signinSchema),
     defaultValues: {
-      email: "",
+      username: "",
       password: "",
       remember: false,
     },
@@ -66,6 +69,7 @@ export default function AuthModal({ onClose, defaultTab = "signin" }: AuthModalP
     defaultValues: {
       firstName: "",
       lastName: "",
+      username: "",
       email: "",
       password: "",
       confirmPassword: "",
@@ -73,75 +77,69 @@ export default function AuthModal({ onClose, defaultTab = "signin" }: AuthModalP
     },
   });
 
-  const handleGoogleAuth = () => {
-    trackEvent('auth', 'google_auth', activeTab);
-    setIsLoading(true);
-    
-    // Redirect to Google OAuth
-    window.location.href = "/api/login";
-  };
-
-  const handleSignin = async (data: SigninFormData) => {
-    setIsLoading(true);
-    trackEvent('auth', 'email_signin', 'attempt');
-    
-    try {
-      // This would integrate with your authentication backend
-      // For now, we'll simulate the process
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
+  const signinMutation = useMutation({
+    mutationFn: async (data: SigninFormData) => {
+      return await apiRequest("POST", "/api/login", data);
+    },
+    onSuccess: () => {
       toast({
         title: "Sign in successful",
         description: "Welcome back to Achek News!",
       });
-      
       trackEvent('auth', 'email_signin', 'success');
-      onClose();
-    } catch (error) {
+      window.location.reload();
+    },
+    onError: () => {
       toast({
         title: "Sign in failed",
         description: "Invalid credentials. Please try again.",
         variant: "destructive",
       });
       trackEvent('auth', 'email_signin', 'error');
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    },
+  });
 
-  const handleSignup = async (data: SignupFormData) => {
-    setIsLoading(true);
-    trackEvent('auth', 'email_signup', 'attempt');
-    
-    try {
-      // This would integrate with your authentication backend
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
+  const signupMutation = useMutation({
+    mutationFn: async (data: SignupFormData) => {
+      return await apiRequest("POST", "/api/register", data);
+    },
+    onSuccess: () => {
       toast({
         title: "Account created",
         description: "Please check your email to verify your account.",
       });
-      
       trackEvent('auth', 'email_signup', 'success');
-      onClose();
-    } catch (error) {
+      window.location.reload();
+    },
+    onError: (error: any) => {
       toast({
         title: "Sign up failed",
-        description: "Failed to create account. Please try again.",
+        description: error.message || "Failed to create account. Please try again.",
         variant: "destructive",
       });
       trackEvent('auth', 'email_signup', 'error');
-    } finally {
-      setIsLoading(false);
-    }
+    },
+  });
+
+  const handleGoogleAuth = () => {
+    trackEvent('auth', 'google_auth', activeTab);
+    window.location.href = "/api/auth/google";
+  };
+
+  const handleSignin = (data: SigninFormData) => {
+    signinMutation.mutate(data);
+  };
+
+  const handleSignup = (data: SignupFormData) => {
+    signupMutation.mutate(data);
   };
 
   return (
     <Dialog open={true} onOpenChange={() => onClose()}>
-      <DialogContent className="max-w-md" data-testid="auth-modal">
+      <DialogContent className="max-w-md bg-card border-2 border-primary/20" data-testid="auth-modal">
         <DialogHeader>
           <div className="flex items-center justify-between">
-            <DialogTitle className="text-2xl">Welcome Back</DialogTitle>
+            <DialogTitle className="text-2xl text-foreground">Welcome Back</DialogTitle>
             <Button variant="ghost" size="sm" onClick={onClose} data-testid="close-auth-modal">
               <X className="w-4 h-4" />
             </Button>
@@ -150,21 +148,18 @@ export default function AuthModal({ onClose, defaultTab = "signin" }: AuthModalP
         </DialogHeader>
 
         <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as any)} className="w-full">
-          {/* Tab Navigation */}
-          <TabsList className="grid w-full grid-cols-2" data-testid="auth-tabs">
-            <TabsTrigger value="signin" data-testid="signin-tab">Sign In</TabsTrigger>
-            <TabsTrigger value="signup" data-testid="signup-tab">Sign Up</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-2 bg-muted" data-testid="auth-tabs">
+            <TabsTrigger value="signin" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" data-testid="signin-tab">Sign In</TabsTrigger>
+            <TabsTrigger value="signup" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" data-testid="signup-tab">Sign Up</TabsTrigger>
           </TabsList>
 
-          {/* Sign In Tab */}
           <TabsContent value="signin" className="space-y-4" data-testid="signin-content">
-            {/* Social Login */}
             <div className="space-y-3">
               <Button 
                 variant="outline" 
-                className="w-full"
+                className="w-full border-2 border-primary/30 hover:bg-primary/10"
                 onClick={handleGoogleAuth}
-                disabled={isLoading}
+                type="button"
                 data-testid="google-signin"
               >
                 <FaGoogle className="w-4 h-4 mr-3" />
@@ -177,29 +172,28 @@ export default function AuthModal({ onClose, defaultTab = "signin" }: AuthModalP
                 <Separator className="w-full" />
               </div>
               <div className="relative flex justify-center text-xs">
-                <span className="bg-background px-2 text-muted-foreground">Or continue with email</span>
+                <span className="bg-card px-2 text-muted-foreground">Or continue with</span>
               </div>
             </div>
 
-            {/* Email/Password Form */}
             <form onSubmit={signinForm.handleSubmit(handleSignin)} className="space-y-4" data-testid="signin-form">
               <div className="space-y-2">
-                <Label htmlFor="signin-email">Email Address</Label>
+                <Label htmlFor="signin-username" className="text-foreground">Username</Label>
                 <Input
-                  id="signin-email"
-                  type="email"
-                  placeholder="you@example.com"
-                  {...signinForm.register("email")}
-                  data-testid="signin-email"
+                  id="signin-username"
+                  placeholder="calebosky"
+                  {...signinForm.register("username")}
+                  className="bg-background border-2 border-muted text-foreground placeholder:text-muted-foreground"
+                  data-testid="signin-username"
                 />
-                {signinForm.formState.errors.email && (
-                  <p className="text-sm text-destructive">{signinForm.formState.errors.email.message}</p>
+                {signinForm.formState.errors.username && (
+                  <p className="text-sm text-destructive">{signinForm.formState.errors.username.message}</p>
                 )}
               </div>
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <Label htmlFor="signin-password">Password</Label>
-                  <Button variant="link" size="sm" className="px-0 h-auto" data-testid="forgot-password">
+                  <Label htmlFor="signin-password" className="text-foreground">Password</Label>
+                  <Button variant="link" size="sm" className="px-0 h-auto text-primary" data-testid="forgot-password">
                     Forgot?
                   </Button>
                 </div>
@@ -208,6 +202,7 @@ export default function AuthModal({ onClose, defaultTab = "signin" }: AuthModalP
                   type="password"
                   placeholder="Enter your password"
                   {...signinForm.register("password")}
+                  className="bg-background border-2 border-muted text-foreground"
                   data-testid="signin-password"
                 />
                 {signinForm.formState.errors.password && (
@@ -221,28 +216,26 @@ export default function AuthModal({ onClose, defaultTab = "signin" }: AuthModalP
                   onCheckedChange={(checked) => signinForm.setValue("remember", !!checked)}
                   data-testid="remember-checkbox"
                 />
-                <Label htmlFor="remember" className="text-sm">Remember me</Label>
+                <Label htmlFor="remember" className="text-sm text-foreground">Remember me</Label>
               </div>
               <Button 
                 type="submit" 
-                className="w-full"
-                disabled={isLoading}
+                className="w-full bg-primary hover:bg-primary/90"
+                disabled={signinMutation.isPending}
                 data-testid="signin-submit"
               >
-                {isLoading ? "Signing in..." : "Sign In"}
+                {signinMutation.isPending ? "Signing in..." : "Sign In"}
               </Button>
             </form>
           </TabsContent>
 
-          {/* Sign Up Tab */}
           <TabsContent value="signup" className="space-y-4" data-testid="signup-content">
-            {/* Social Login */}
             <div className="space-y-3">
               <Button 
                 variant="outline" 
-                className="w-full"
+                className="w-full border-2 border-primary/30 hover:bg-primary/10"
                 onClick={handleGoogleAuth}
-                disabled={isLoading}
+                type="button"
                 data-testid="google-signup"
               >
                 <FaGoogle className="w-4 h-4 mr-3" />
@@ -255,19 +248,19 @@ export default function AuthModal({ onClose, defaultTab = "signin" }: AuthModalP
                 <Separator className="w-full" />
               </div>
               <div className="relative flex justify-center text-xs">
-                <span className="bg-background px-2 text-muted-foreground">Or create account with email</span>
+                <span className="bg-card px-2 text-muted-foreground">Or create account</span>
               </div>
             </div>
 
-            {/* Sign Up Form */}
             <form onSubmit={signupForm.handleSubmit(handleSignup)} className="space-y-4" data-testid="signup-form">
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-2">
-                  <Label htmlFor="firstName">First Name</Label>
+                  <Label htmlFor="firstName" className="text-foreground">First Name</Label>
                   <Input
                     id="firstName"
                     placeholder="John"
                     {...signupForm.register("firstName")}
+                    className="bg-background border-2 border-muted text-foreground"
                     data-testid="signup-firstname"
                   />
                   {signupForm.formState.errors.firstName && (
@@ -275,11 +268,12 @@ export default function AuthModal({ onClose, defaultTab = "signin" }: AuthModalP
                   )}
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="lastName">Last Name</Label>
+                  <Label htmlFor="lastName" className="text-foreground">Last Name</Label>
                   <Input
                     id="lastName"
                     placeholder="Doe"
                     {...signupForm.register("lastName")}
+                    className="bg-background border-2 border-muted text-foreground"
                     data-testid="signup-lastname"
                   />
                   {signupForm.formState.errors.lastName && (
@@ -288,12 +282,26 @@ export default function AuthModal({ onClose, defaultTab = "signin" }: AuthModalP
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="signup-email">Email Address</Label>
+                <Label htmlFor="signup-username" className="text-foreground">Username</Label>
+                <Input
+                  id="signup-username"
+                  placeholder="johndoe"
+                  {...signupForm.register("username")}
+                  className="bg-background border-2 border-muted text-foreground"
+                  data-testid="signup-username"
+                />
+                {signupForm.formState.errors.username && (
+                  <p className="text-sm text-destructive">{signupForm.formState.errors.username.message}</p>
+                )}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="signup-email" className="text-foreground">Email Address</Label>
                 <Input
                   id="signup-email"
                   type="email"
                   placeholder="you@example.com"
                   {...signupForm.register("email")}
+                  className="bg-background border-2 border-muted text-foreground"
                   data-testid="signup-email"
                 />
                 {signupForm.formState.errors.email && (
@@ -301,12 +309,13 @@ export default function AuthModal({ onClose, defaultTab = "signin" }: AuthModalP
                 )}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="signup-password">Password</Label>
+                <Label htmlFor="signup-password" className="text-foreground">Password</Label>
                 <Input
                   id="signup-password"
                   type="password"
                   placeholder="Create a strong password"
                   {...signupForm.register("password")}
+                  className="bg-background border-2 border-muted text-foreground"
                   data-testid="signup-password"
                 />
                 {signupForm.formState.errors.password && (
@@ -314,12 +323,13 @@ export default function AuthModal({ onClose, defaultTab = "signin" }: AuthModalP
                 )}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="confirm-password">Confirm Password</Label>
+                <Label htmlFor="confirm-password" className="text-foreground">Confirm Password</Label>
                 <Input
                   id="confirm-password"
                   type="password"
                   placeholder="Confirm your password"
                   {...signupForm.register("confirmPassword")}
+                  className="bg-background border-2 border-muted text-foreground"
                   data-testid="signup-confirm-password"
                 />
                 {signupForm.formState.errors.confirmPassword && (
@@ -334,7 +344,7 @@ export default function AuthModal({ onClose, defaultTab = "signin" }: AuthModalP
                   data-testid="terms-checkbox"
                   className="mt-0.5"
                 />
-                <Label htmlFor="terms" className="text-sm leading-relaxed">
+                <Label htmlFor="terms" className="text-sm leading-relaxed text-foreground">
                   I agree to the{" "}
                   <a href="/terms" className="text-primary hover:underline">
                     Terms of Service
@@ -350,22 +360,21 @@ export default function AuthModal({ onClose, defaultTab = "signin" }: AuthModalP
               )}
               <Button 
                 type="submit" 
-                className="w-full"
-                disabled={isLoading}
+                className="w-full bg-primary hover:bg-primary/90"
+                disabled={signupMutation.isPending}
                 data-testid="signup-submit"
               >
-                {isLoading ? "Creating account..." : "Create Account"}
+                {signupMutation.isPending ? "Creating account..." : "Create Account"}
               </Button>
             </form>
           </TabsContent>
         </Tabs>
 
-        {/* Email Verification Notice */}
         <div className="p-3 rounded-lg bg-accent/10 border border-accent/20" data-testid="email-verification-notice">
           <div className="flex gap-2">
             <AlertCircle className="w-4 h-4 text-accent mt-0.5 flex-shrink-0" />
-            <p className="text-xs text-muted-foreground">
-              Email verification required to post content and interact with posts.
+            <p className="text-xs text-foreground">
+              Email verification required to post content. You can browse without verification.
             </p>
           </div>
         </div>

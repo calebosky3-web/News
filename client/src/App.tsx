@@ -10,17 +10,17 @@ import { useAnalytics } from "@/hooks/use-analytics";
 import { initGA } from "./lib/analytics";
 import { useEffect } from "react";
 
-import NotFound from "@/pages/not-found";
 import Landing from "@/pages/Landing";
 import Home from "@/pages/Home";
 import Post from "@/pages/Post";
-import Category from "@/pages/Category";
 import Biography from "@/pages/Biography";
+import Category from "@/pages/Category";
 import Admin from "@/pages/Admin";
+import NotFound from "@/pages/not-found";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
-  
+
   // Track page views when routes change
   useAnalytics();
 

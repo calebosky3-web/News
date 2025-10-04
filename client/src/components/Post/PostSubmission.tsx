@@ -53,6 +53,7 @@ export default function PostSubmission({ onClose }: PostSubmissionProps) {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   
   const { user, isAuthenticated } = useAuth();
+  const isEmailVerified = user?.emailVerified;
   const { initializePayment } = usePayment();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -197,8 +198,31 @@ export default function PostSubmission({ onClose }: PostSubmissionProps) {
             <p className="text-muted-foreground">
               Please sign in to submit posts and share your stories with the community.
             </p>
-            <Button onClick={() => window.location.href = "/api/login"} className="w-full" data-testid="sign-in-button">
-              Sign In to Continue
+            <Button onClick={onClose} className="w-full" data-testid="sign-in-button">
+              Close and Sign In
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
+  if (!isEmailVerified) {
+    return (
+      <Dialog open={true} onOpenChange={() => onClose()}>
+        <DialogContent className="max-w-md" data-testid="verification-required-modal">
+          <DialogHeader>
+            <DialogTitle>Email Verification Required</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 text-center">
+            <div className="w-16 h-16 bg-accent/10 rounded-full flex items-center justify-center mx-auto">
+              <Mail className="w-8 h-8 text-accent" />
+            </div>
+            <p className="text-muted-foreground">
+              You must verify your email address before you can submit posts. Please check your email for the verification link.
+            </p>
+            <Button onClick={onClose} className="w-full" data-testid="close-button">
+              Close
             </Button>
           </div>
         </DialogContent>

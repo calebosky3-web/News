@@ -34,8 +34,10 @@ export const users = pgTable("users", {
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
-  role: varchar("role").default("user"), // user, admin
-  emailVerified: boolean("email_verified").default(false),
+  emailVerified: boolean("email_verified").default(false).notNull(),
+  verificationToken: text("verification_token"),
+  googleId: text("google_id"),
+  role: text("role").default("user").notNull(), // user, admin
   freePostUsed: boolean("free_post_used").default(false),
   language: varchar("language").default("en"),
   createdAt: timestamp("created_at").defaultNow(),
