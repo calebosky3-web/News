@@ -7,6 +7,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DropdownMenuLabel
 } from "@/components/ui/dropdown-menu";
 import {
   Sheet,
@@ -27,7 +28,9 @@ import {
   PlusCircle,
   Minus,
   Plus,
-  Shield
+  Shield,
+  PenSquare,
+  BookMarked
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -85,7 +88,7 @@ export default function Header({ onSignIn, onWritePost }: HeaderProps) {
               </div>
               <span className="hidden sm:inline">Achek News</span>
             </a>
-            
+
             {/* Desktop Navigation */}
             <nav className="hidden md:flex items-center gap-6" data-testid="desktop-nav">
               {navItems.map((item) => (
@@ -212,16 +215,7 @@ export default function Header({ onSignIn, onWritePost }: HeaderProps) {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-56">
-                    <div className="p-2">
-                      <p className="font-medium">{user.firstName || 'User'}</p>
-                      <p className="text-sm text-muted-foreground">{user.email}</p>
-                      {user.role === 'admin' && (
-                        <Badge variant="secondary" className="mt-1">
-                          <Shield className="w-3 h-3 mr-1" />
-                          Admin
-                        </Badge>
-                      )}
-                    </div>
+                    <DropdownMenuLabel>My Account</DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem data-testid="menu-profile">
                       <User className="w-4 h-4 mr-2" />
@@ -232,13 +226,16 @@ export default function Header({ onSignIn, onWritePost }: HeaderProps) {
                       Settings
                     </DropdownMenuItem>
                     {user.role === 'admin' && (
-                      <DropdownMenuItem 
-                        onClick={() => window.location.href = '/admin'}
-                        data-testid="menu-admin"
-                      >
-                        <Shield className="w-4 h-4 mr-2" />
-                        Admin Panel
-                      </DropdownMenuItem>
+                      <>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem 
+                          onClick={() => window.location.href = '/admin'}
+                          data-testid="menu-admin"
+                        >
+                          <Shield className="w-4 h-4 mr-2" />
+                          Admin Panel
+                        </DropdownMenuItem>
+                      </>
                     )}
                     <DropdownMenuSeparator />
                     <DropdownMenuItem 
@@ -290,7 +287,7 @@ export default function Header({ onSignIn, onWritePost }: HeaderProps) {
                     Achek News
                   </SheetTitle>
                 </SheetHeader>
-                
+
                 <div className="mt-6 space-y-6" data-testid="mobile-menu">
                   {/* Navigation */}
                   <nav className="space-y-2">

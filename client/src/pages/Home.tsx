@@ -33,13 +33,14 @@ export default function Home() {
   const { user } = useAuth();
 
   // Fetch featured posts
-  const { data: featuredPosts = [] } = useQuery({
-    queryKey: ["/api/posts", { featured: true, limit: 3 }],
+  const { data: featuredData } = useQuery({
+    queryKey: ["/api/posts?featured=true&limit=3&status=approved"],
   });
+  const featuredPosts = featuredData?.posts || [];
 
   // Fetch trending posts
   const { data: trendingData } = useQuery({
-    queryKey: ["/api/posts", { trending: true, limit: 4 }],
+    queryKey: ["/api/posts?trending=true&limit=4&status=approved"],
   });
   const trendingPosts = trendingData?.posts || [];
 
@@ -50,12 +51,12 @@ export default function Home() {
 
   // Fetch featured biographies
   const { data: biographies = [] } = useQuery({
-    queryKey: ["/api/biographies", { featured: true, limit: 4 }],
+    queryKey: ["/api/biographies?featured=true&limit=4"],
   });
 
   // Fetch recent posts
   const { data: recentData } = useQuery({
-    queryKey: ["/api/posts", { limit: 6 }],
+    queryKey: ["/api/posts?limit=6&status=approved"],
   });
   const recentPosts = recentData?.posts || [];
 
@@ -79,7 +80,7 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background text-foreground">
       <Header onSignIn={handleSignIn} onWritePost={handleWritePost} />
       
       {/* Welcome Section for Authenticated Users */}

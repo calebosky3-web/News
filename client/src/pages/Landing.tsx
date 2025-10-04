@@ -78,9 +78,9 @@ export default function Landing() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-secondary/5 text-foreground">
       <Header onSignIn={handleSignIn} onWritePost={handleWritePost} />
-      
+
       {/* Hero Section */}
       <section className="border-b border-border bg-gradient-to-br from-primary/5 to-secondary/5 py-12 lg:py-20">
         <div className="container mx-auto px-4 lg:px-8">
@@ -123,7 +123,7 @@ export default function Landing() {
                 </div>
               </div>
             </div>
-            
+
             {/* Hero Image */}
             <div className="relative">
               <img 
