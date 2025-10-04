@@ -2,18 +2,25 @@ import { User } from '@shared/schema';
 import nodemailer from 'nodemailer';
 
 export class EmailService {
-  private transporter: nodemailer.Transporter;
+  private transporter: nodemailer.Transporter | null = null;
 
-  constructor() {
-    this.transporter = nodemailer.createTransporter({
-      host: process.env.SMTP_HOST || 'smtp.gmail.com',
-      port: parseInt(process.env.SMTP_PORT || '587'),
-      secure: false,
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
-      },
-    });
+  private getTransporter(): nodemailer.Transporter {
+    if (!this.transporter) {
+      if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
+        console.warn('⚠️  Warning: Email credentials not configured. Email functionality will be disabled.');
+        throw new Error('Email service not configured');
+      }
+      this.transporter = nodemailer.createTransporter({
+        host: process.env.SMTP_HOST || 'smtp.gmail.com',
+        port: parseInt(process.env.SMTP_PORT || '587'),
+        secure: false,
+        auth: {
+          user: process.env.SMTP_USER,
+          pass: process.env.SMTP_PASS,
+        },
+      });
+    }
+    return this.transporter;
   }
 
   async sendVerificationEmail(user: User, verificationToken: string): Promise<void> {
@@ -27,7 +34,7 @@ export class EmailService {
     };
 
     try {
-      await this.transporter.sendMail(mailOptions);
+      await this.getTransporter().sendMail(mailOptions);
       console.log(`Verification email sent to ${user.email}`);
     } catch (error) {
       console.error('Email sending error:', error);
@@ -44,7 +51,7 @@ export class EmailService {
     };
 
     try {
-      await this.transporter.sendMail(mailOptions);
+      await this.getTransporter().sendMail(mailOptions);
     } catch (error) {
       console.error('Post approval email error:', error);
     }
@@ -59,7 +66,7 @@ export class EmailService {
     };
 
     try {
-      await this.transporter.sendMail(mailOptions);
+      await this.getTransporter().sendMail(mailOptions);
     } catch (error) {
       console.error('Post rejection email error:', error);
     }
@@ -74,7 +81,7 @@ export class EmailService {
     };
 
     try {
-      await this.transporter.sendMail(mailOptions);
+      await this.getTransporter().sendMail(mailOptions);
     } catch (error) {
       console.error('Digest email error:', error);
     }

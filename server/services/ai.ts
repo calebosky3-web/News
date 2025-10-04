@@ -1,6 +1,17 @@
 import OpenAI from "openai";
 
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+let openai: OpenAI | null = null;
+
+function getOpenAI(): OpenAI {
+  if (!openai) {
+    const apiKey = process.env.OPENAI_API_KEY;
+    if (!apiKey) {
+      throw new Error("OPENAI_API_KEY is not set");
+    }
+    openai = new OpenAI({ apiKey });
+  }
+  return openai;
+}
 
 export interface ContentAnalysis {
   quality_score: number;
@@ -30,7 +41,7 @@ export interface CommentAnalysis {
 export async function analyzeContent(title: string, content: string, category?: string): Promise<ContentAnalysis> {
   try {
     // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
-    const response = await openai.chat.completions.create({
+    const response = await getOpenAI().chat.completions.create({
       model: "gpt-5",
       messages: [
         {
@@ -94,7 +105,7 @@ export async function analyzeContent(title: string, content: string, category?: 
 export async function analyzeComment(content: string): Promise<CommentAnalysis> {
   try {
     // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
-    const response = await openai.chat.completions.create({
+    const response = await getOpenAI().chat.completions.create({
       model: "gpt-5",
       messages: [
         {
@@ -138,7 +149,7 @@ export async function analyzeComment(content: string): Promise<CommentAnalysis> 
 export async function generateBiographyFAQ(biography: string, profession: string): Promise<Array<{ question: string; answer: string }>> {
   try {
     // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
-    const response = await openai.chat.completions.create({
+    const response = await getOpenAI().chat.completions.create({
       model: "gpt-5",
       messages: [
         {
