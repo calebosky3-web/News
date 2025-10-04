@@ -128,6 +128,17 @@ export default function Home() {
         </div>
       </section>
 
+      {/* AdSense - Top Banner (728x90 or responsive) */}
+      <section className="py-4 bg-muted/20">
+        <div className="container mx-auto px-4 lg:px-8">
+          <div className="flex items-center justify-center">
+            <div className="w-full max-w-[728px] h-[90px] border-2 border-dashed border-muted-foreground/20 rounded-lg flex items-center justify-center bg-background">
+              <span className="text-xs text-muted-foreground">AdSense: Top Banner (728x90)</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Featured Posts Section */}
       {featuredPosts.length > 0 && (
         <section className="py-12 lg:py-16" data-testid="featured-posts-section">
@@ -153,6 +164,17 @@ export default function Home() {
           </div>
         </section>
       )}
+
+      {/* AdSense - In-feed Ad (Responsive) */}
+      <section className="py-4">
+        <div className="container mx-auto px-4 lg:px-8">
+          <div className="flex items-center justify-center">
+            <div className="w-full max-w-[970px] h-[250px] border-2 border-dashed border-muted-foreground/20 rounded-lg flex items-center justify-center bg-background">
+              <span className="text-xs text-muted-foreground">AdSense: In-feed Ad (970x250)</span>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Trending Posts Section */}
       {trendingPosts.length > 0 && (
@@ -240,6 +262,17 @@ export default function Home() {
           </div>
         </section>
       )}
+
+      {/* AdSense - Mid Content (300x250 or responsive) */}
+      <section className="py-4">
+        <div className="container mx-auto px-4 lg:px-8">
+          <div className="flex items-center justify-center">
+            <div className="w-[300px] h-[250px] border-2 border-dashed border-muted-foreground/20 rounded-lg flex items-center justify-center bg-background">
+              <span className="text-xs text-muted-foreground">AdSense: Mid Content (300x250)</span>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Biographies Section */}
       {biographies.length > 0 && (
@@ -341,6 +374,17 @@ export default function Home() {
           </div>
         </section>
       )}
+
+      {/* AdSense - Bottom Banner (728x90 or responsive) */}
+      <section className="py-6 bg-muted/20">
+        <div className="container mx-auto px-4 lg:px-8">
+          <div className="flex items-center justify-center">
+            <div className="w-full max-w-[728px] h-[90px] border-2 border-dashed border-muted-foreground/20 rounded-lg flex items-center justify-center bg-background">
+              <span className="text-xs text-muted-foreground">AdSense: Bottom Banner (728x90)</span>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <Footer />
 
