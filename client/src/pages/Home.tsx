@@ -141,7 +141,7 @@ export default function Home() {
 
       {/* Featured Posts Section */}
       {featuredPosts.length > 0 && (
-        <section className="py-12 lg:py-16" data-testid="featured-posts-section">
+        <section id="featured" className="py-12 lg:py-16" data-testid="featured-posts-section">
           <div className="container mx-auto px-4 lg:px-8">
             <div className="flex items-center justify-between mb-8">
               <div>
@@ -178,7 +178,7 @@ export default function Home() {
 
       {/* Trending Posts Section */}
       {trendingPosts.length > 0 && (
-        <section className="py-12 lg:py-16 bg-muted/30" data-testid="trending-posts-section">
+        <section id="trending" className="py-12 lg:py-16 bg-muted/30" data-testid="trending-posts-section">
           <div className="container mx-auto px-4 lg:px-8">
             <div className="flex items-center justify-between mb-8">
               <div>
@@ -238,7 +238,7 @@ export default function Home() {
 
       {/* Categories Section */}
       {categories.length > 0 && (
-        <section className="py-12 lg:py-16" data-testid="categories-section">
+        <section id="categories" className="py-12 lg:py-16" data-testid="categories-section">
           <div className="container mx-auto px-4 lg:px-8">
             <div className="mb-8">
               <h2 className="text-3xl font-bold flex items-center gap-3 mb-2" data-testid="categories-title">
@@ -276,7 +276,7 @@ export default function Home() {
 
       {/* Biographies Section */}
       {biographies.length > 0 && (
-        <section className="py-12 lg:py-16 bg-muted/30" data-testid="biographies-section">
+        <section id="biographies" className="py-12 lg:py-16 bg-muted/30" data-testid="biographies-section">
           <div className="container mx-auto px-4 lg:px-8">
             <div className="flex items-center justify-between mb-8">
               <div>
