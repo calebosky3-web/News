@@ -16,6 +16,10 @@ import Post from "@/pages/Post";
 import Biography from "@/pages/Biography";
 import Category from "@/pages/Category";
 import Admin from "@/pages/Admin";
+import About from "@/pages/About";
+import WriteForUs from "@/pages/WriteForUs";
+import Pricing from "@/pages/Pricing";
+import Contact from "@/pages/Contact";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -26,6 +30,11 @@ function Router() {
 
   return (
     <Switch>
+      <Route path="/admin" component={Admin} />
+      <Route path="/about" component={About} />
+      <Route path="/write-for-us" component={WriteForUs} />
+      <Route path="/pricing" component={Pricing} />
+      <Route path="/contact" component={Contact} />
       {isLoading || !isAuthenticated ? (
         <Route path="/" component={Landing} />
       ) : (
@@ -34,7 +43,6 @@ function Router() {
           <Route path="/post/:slug" component={Post} />
           <Route path="/category/:slug" component={Category} />
           <Route path="/biography/:slug" component={Biography} />
-          <Route path="/admin" component={Admin} />
         </>
       )}
       <Route component={NotFound} />

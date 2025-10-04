@@ -33,16 +33,34 @@ export default function Home() {
   const { user } = useAuth();
 
   // Fetch featured posts
-  const { data: featuredData } = useQuery({
-    queryKey: ["/api/posts?featured=true&limit=3&status=approved"],
+  const { data: featuredPosts = [] } = useQuery({
+    queryKey: ["/api/posts", { featured: true, limit: 3, status: "approved" }],
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        featured: "true",
+        limit: "3",
+        status: "approved"
+      });
+      const res = await fetch(`/api/posts?${params}`, { credentials: 'include' });
+      const data = await res.json();
+      return data.posts || [];
+    }
   });
-  const featuredPosts = featuredData?.posts || [];
 
   // Fetch trending posts
-  const { data: trendingData } = useQuery({
-    queryKey: ["/api/posts?trending=true&limit=4&status=approved"],
+  const { data: trendingPosts = [] } = useQuery({
+    queryKey: ["/api/posts", { trending: true, limit: 4, status: "approved" }],
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        trending: "true",
+        limit: "4",
+        status: "approved"
+      });
+      const res = await fetch(`/api/posts?${params}`, { credentials: 'include' });
+      const data = await res.json();
+      return data.posts || [];
+    }
   });
-  const trendingPosts = trendingData?.posts || [];
 
   // Fetch categories
   const { data: categories = [] } = useQuery({
@@ -51,14 +69,30 @@ export default function Home() {
 
   // Fetch featured biographies
   const { data: biographies = [] } = useQuery({
-    queryKey: ["/api/biographies?featured=true&limit=4"],
+    queryKey: ["/api/biographies", { featured: true, limit: 4 }],
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        featured: "true",
+        limit: "4"
+      });
+      const res = await fetch(`/api/biographies?${params}`, { credentials: 'include' });
+      return await res.json();
+    }
   });
 
   // Fetch recent posts
-  const { data: recentData } = useQuery({
-    queryKey: ["/api/posts?limit=6&status=approved"],
+  const { data: recentPosts = [] } = useQuery({
+    queryKey: ["/api/posts", { limit: 6, status: "approved" }],
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        limit: "6",
+        status: "approved"
+      });
+      const res = await fetch(`/api/posts?${params}`, { credentials: 'include' });
+      const data = await res.json();
+      return data.posts || [];
+    }
   });
-  const recentPosts = recentData?.posts || [];
 
   const handleSignIn = () => {
     trackEvent('click', 'auth', 'sign_in_button');

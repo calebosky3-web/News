@@ -30,7 +30,7 @@ export default function Footer() {
 
   const quickLinks = [
     { href: "/about", label: "About Us" },
-    { href: "/submit", label: "Write for Us" },
+    { href: "/write-for-us", label: "Write for Us" },
     { href: "/pricing", label: "Pricing" },
     { href: "/contact", label: "Contact" },
     { href: "/advertise", label: "Advertise" },
