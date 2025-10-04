@@ -24,23 +24,34 @@ interface CreatePostData {
   featuredImage?: string;
 }
 
-export function usePosts(filters: PostsFilters = {}) {
+export function usePosts(filters?: {
+  category?: string;
+  featured?: boolean;
+  trending?: boolean;
+  limit?: number;
+  offset?: number;
+}) {
   return useQuery({
     queryKey: ['/api/posts', filters],
-    queryFn: async ({ queryKey }) => {
-      const [url, params] = queryKey;
-      const searchParams = new URLSearchParams();
-      
-      Object.entries(params as PostsFilters).forEach(([key, value]) => {
-        if (value !== undefined) {
-          searchParams.append(key, String(value));
-        }
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (filters?.category) params.append('category', filters.category);
+      if (filters?.featured !== undefined) params.append('featured', String(filters.featured));
+      if (filters?.trending !== undefined) params.append('trending', String(filters.trending));
+      if (filters?.limit !== undefined) params.append('limit', String(filters.limit));
+      if (filters?.offset !== undefined) params.append('offset', String(filters.offset));
+
+      const queryString = params.toString();
+      const url = `/api/posts${queryString ? `?${queryString}` : ''}`;
+
+      const response = await fetch(url, {
+        credentials: 'include',
       });
-      
-      const response = await fetch(`${url}?${searchParams.toString()}`);
+
       if (!response.ok) {
         throw new Error('Failed to fetch posts');
       }
+
       return response.json();
     },
   });
@@ -64,12 +75,12 @@ export function useCreatePost() {
     onSuccess: async (response) => {
       const post = await response.json();
       queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
-      
+
       toast({
         title: 'Post submitted',
         description: 'Your post has been submitted for review',
       });
-      
+
       trackEvent('content', 'post_create', 'success');
       return post;
     },
@@ -79,7 +90,7 @@ export function useCreatePost() {
         description: error instanceof Error ? error.message : 'Failed to create post',
         variant: 'destructive',
       });
-      
+
       trackEvent('content', 'post_create', 'error');
     },
   });
@@ -96,12 +107,12 @@ export function useUpdatePost() {
     onSuccess: async (response) => {
       const post = await response.json();
       queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
-      
+
       toast({
         title: 'Post updated',
         description: 'Your post has been updated successfully',
       });
-      
+
       trackEvent('content', 'post_update', 'success');
       return post;
     },
@@ -111,7 +122,7 @@ export function useUpdatePost() {
         description: 'Failed to update post',
         variant: 'destructive',
       });
-      
+
       trackEvent('content', 'post_update', 'error');
     },
   });
@@ -128,7 +139,7 @@ export function useLikePost() {
     onSuccess: async (response) => {
       const data = await response.json();
       queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
-      
+
       trackEvent('interaction', 'post_like', data.liked ? 'like' : 'unlike');
       return data;
     },
@@ -168,12 +179,12 @@ export function useCreateComment() {
     onSuccess: async (response, variables) => {
       queryClient.invalidateQueries({ queryKey: ['/api/posts', variables.postId, 'comments'] });
       queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
-      
+
       toast({
         title: 'Comment posted',
         description: 'Your comment has been added successfully',
       });
-      
+
       trackEvent('interaction', 'comment_create', 'success');
     },
     onError: (error) => {

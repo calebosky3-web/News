@@ -28,12 +28,16 @@ export class PaymentService {
     const isDevelopment = process.env.NODE_ENV === 'development';
     const hasPlaceholderKeys = this.secretKey?.includes('xxxxxxx') || this.publicKey?.includes('xxxxxxx');
     
-    if ((!this.secretKey || !this.publicKey || hasPlaceholderKeys) && !isDevelopment) {
-      throw new Error('Flutterwave keys must be configured in environment variables');
-    }
-    
-    if (isDevelopment && (!this.secretKey || hasPlaceholderKeys)) {
-      console.warn('⚠️  Warning: Flutterwave keys not configured. Payment functionality will be disabled.');
+    if (!this.secretKey || !this.publicKey) {
+      if (isDevelopment) {
+        console.warn('⚠️  Warning: Flutterwave keys not found in environment variables. Payment functionality will be disabled.');
+      } else {
+        throw new Error('Flutterwave keys must be configured in environment variables');
+      }
+    } else if (hasPlaceholderKeys) {
+      console.warn('⚠️  Warning: Flutterwave keys appear to be placeholders. Payment functionality may not work.');
+    } else {
+      console.log('✅ Flutterwave payment integration configured successfully');
     }
   }
 
